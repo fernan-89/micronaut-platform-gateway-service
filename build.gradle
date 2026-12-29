@@ -50,8 +50,11 @@ repositories {
     }
 }
 
+// The shared service kit (micronaut-thinklab-service-kit), pinned once for every source set.
+def kitVersion = '0.7.0'
+
 dependencies {
-    implementation         'com.thinklab:micronaut-thinklab-service-kit:0.6.0'
+    implementation         "com.thinklab:micronaut-thinklab-service-kit:${kitVersion}"
 
     // ------------------------------------------------------------------------------------------
     // /**

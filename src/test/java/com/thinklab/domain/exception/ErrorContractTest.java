@@ -1,0 +1,89 @@
+package com.thinklab.domain.exception;
+
+import com.thinklab.kit.web.GlobalExceptionHandler;
+import io.micronaut.http.HttpHeaders;
+import io.micronaut.http.HttpRequest;
+import io.micronaut.http.HttpResponse;
+import io.micronaut.http.HttpStatus;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class ErrorContractTest {
+
+    private GlobalExceptionHandler handler;
+    private HttpRequest<?> request;
+    private HttpHeaders headers;
+
+    @BeforeEach
+    void setUp() {
+        handler = new GlobalExceptionHandler(List.of());
+        request = Mockito.mock(HttpRequest.class);
+        headers = Mockito.mock(HttpHeaders.class);
+        Mockito.when(request.getPath()).thenReturn("/it-asset-registry/v1/retrieve");
+        Mockito.when(request.getAttribute(Mockito.eq("traceId"), Mockito.eq(String.class))).thenReturn(Optional.empty());
+        Mockito.when(request.getHeaders()).thenReturn(headers);
+        Mockito.when(headers.get("X-Trace-Id")).thenReturn(null);
+    }
+
+    private Map<String, Object> assertProblem(HttpResponse<Map<String, Object>> response, HttpStatus status, String code) {
+        assertNotNull(response);
+        assertEquals(status, response.getStatus());
+        Map<String, Object> body = response.body();
+        assertNotNull(body);
+        assertEquals(status.getCode(), body.get("status"));
+        assertEquals(code, body.get("error_code"));
+        assertNotNull(body.get("timestamp"));
+        assertNotNull(body.get("title"));
+        assertNotNull(body.get("type"));
+        return body;
+    }
+
+    @Test
+    @DisplayName("null request or exception is rejected before any mapping happens")
+    void nullGuards() {
+        assertThrows(NullPointerException.class, () -> handler.handle(null, new RouteNotFoundException("x")));
+        assertThrows(NullPointerException.class, () -> handler.handle(request, null));
+    }
+
+    @Test
+    @DisplayName("RouteNotFoundException maps to 404")
+    void notFound() {
+        assertProblem(handler.handle(request, new RouteNotFoundException("no route")), HttpStatus.NOT_FOUND, "ERR-GTW-00404");
+    }
+
+    @Test
+    @DisplayName("the session endpoints refuse with 401 (no session to refresh) and 403 (not from the web app)")
+    void sessionRefusals() {
+        assertProblem(handler.handle(request, new SessionUnauthenticatedException()), HttpStatus.UNAUTHORIZED, "ERR-GTW-00401");
+        assertProblem(handler.handle(request, new CsrfRejectedException()), HttpStatus.FORBIDDEN, "ERR-GTW-00403");
+    }
+
+    @Test
+    @DisplayName("PayloadTooLargeException maps to 413")
+    void tooLarge() {
+        assertProblem(handler.handle(request, new PayloadTooLargeException(64)), HttpStatus.REQUEST_ENTITY_TOO_LARGE, "ERR-GTW-00413");
+    }
+
+    @Test
+    @DisplayName("UpstreamUnavailableException maps to 502")
+    void badGateway() {
+        assertProblem(handler.handle(request, new UpstreamUnavailableException("/x", new RuntimeException("down"))),
+                HttpStatus.BAD_GATEWAY, "ERR-GTW-00502");
+    }
+
+    @Test
+    @DisplayName("UpstreamTimeoutException maps to 504")
+    void gatewayTimeout() {
+        assertProblem(handler.handle(request, new UpstreamTimeoutException("/x")), HttpStatus.GATEWAY_TIMEOUT, "ERR-GTW-00504");
+    }
+}

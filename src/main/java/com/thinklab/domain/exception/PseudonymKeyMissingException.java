@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /** No pseudonymisation key is configured, so there is no pseudonym to compute (ADR-027). */
 public class PseudonymKeyMissingException extends BusinessException {
 
