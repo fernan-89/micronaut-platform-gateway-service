@@ -1,2 +1,19 @@
-rootProject.name = "micronaut-platform-gateway-service"
+pluginManagement {
+    repositories {
+        mavenLocal()
+        gradlePluginPortal()
+        maven {
+            // Where the build of the platform is published (kit ADR-015); CI reads it with the workflow token.
+            url = uri('https://maven.pkg.github.com/fernan-89/micronaut-thinklab-service-kit')
+            credentials {
+                username = System.getenv('GITHUB_ACTOR')
+                password = System.getenv('GITHUB_TOKEN')
+            }
+            content {
+                includeGroupAndSubgroups 'com.thinklab'
+            }
+        }
+    }
+}
 
+rootProject.name = "micronaut-platform-gateway-service"
