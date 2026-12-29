@@ -1,7 +1,7 @@
 // Everything the services share (dependencies, tests, coverage gate, integration suite) comes from the plugin, with the kit
 // of the same version (kit ADR-015). Here is only what this service has of its own.
 plugins {
-    id 'com.thinklab.service' version '0.8.0'
+    id 'com.thinklab.service' version '0.9.0'
 }
 
 version = '0.1.0-SNAPSHOT'

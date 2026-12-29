@@ -13,7 +13,7 @@ concurrency:
 jobs:
   # The CI of every service, at the version of the kit this one uses (kit ADR-015).
   build:
-    uses: fernan-89/micronaut-thinklab-service-kit/.github/workflows/service-ci.yml@v0.8.0
+    uses: fernan-89/micronaut-thinklab-service-kit/.github/workflows/service-ci.yml@v0.9.0
     permissions:
       contents: read
       packages: read
