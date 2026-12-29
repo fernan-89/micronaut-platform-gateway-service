@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /** There is no session to refresh: no refresh cookie, or the identity service no longer accepts it. */
 public class SessionUnauthenticatedException extends BusinessException {
 

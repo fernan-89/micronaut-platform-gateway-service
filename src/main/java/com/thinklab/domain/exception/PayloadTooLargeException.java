@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /** The request body exceeds the gateway limit. */
 public class PayloadTooLargeException extends BusinessException {
 

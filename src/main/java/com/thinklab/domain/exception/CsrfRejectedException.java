@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /** A session endpoint was called without the header only the platform's own web app sends (a cross-site request cannot add it). */
 public class CsrfRejectedException extends BusinessException {
 

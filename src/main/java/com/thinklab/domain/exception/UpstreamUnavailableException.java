@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /** The upstream service could not be reached. */
 public class UpstreamUnavailableException extends BusinessException {
 

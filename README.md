@@ -120,6 +120,11 @@ public paths (`thinklab.security.public-paths`) and route through the gateway li
 service-to-service token endpoint and the raw revocation list are `gateway.denied-paths` instead — an
 internal caller reaches those services directly, never through the public gateway.
 
+## Shared code
+
+The RFC 7807 error answers (`GlobalExceptionHandler`) come from `micronaut-thinklab-service-kit` (its ADR-006). The
+HTTP status of a business error is the last three digits of its code, so a new exception needs no mapping here.
+
 ## License
 
 Licensed under the [PolyForm Strict License 1.0.0](LICENSE): you may read and use this software for noncommercial purposes only. Modifying it, creating derivative works, redistributing it and any commercial use are not permitted without a separate written license. This software is not open source.

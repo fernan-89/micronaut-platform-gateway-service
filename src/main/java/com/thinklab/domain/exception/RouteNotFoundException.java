@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /** No upstream is configured for the requested path, or the path is not exposed through the gateway. */
 public class RouteNotFoundException extends BusinessException {
 

@@ -1,5 +1,7 @@
 package com.thinklab.domain.exception;
 
+import com.thinklab.kit.domain.BusinessException;
+
 /** The upstream service did not answer in time. */
 public class UpstreamTimeoutException extends BusinessException {
 
