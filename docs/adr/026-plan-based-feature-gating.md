@@ -18,4 +18,4 @@ Accepted
 ## Consequences
 - Positive: one place, one configuration, no change to any other service; the web app and direct API callers see the same rule.
 - Negative: an extra billing call per organisation and feature every 30 seconds per gateway instance; a plan change is not instantaneous; the map from domain to feature is coarse (all methods of a domain, not per operation).
-- Proof: unit tests at 100% coverage, and `plan-gating-smoke.ps1/.sh` against a second gateway with gating on (a plan without the feature is refused, a plan change and a suspension are felt, unlisted domains and sign-in are untouched).
+- Proof: unit tests at 100% coverage, and `plan-gating-smoke.sh` against a second gateway with gating on (a plan without the feature is refused, a plan change and a suspension are felt, unlisted domains and sign-in are untouched).
