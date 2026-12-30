@@ -103,12 +103,13 @@ class AuditTest {
     }
 
     @Test
-    @DisplayName("reads, requests without a valid tenant, the ledger's own domain and an empty path are not audited")
+    @DisplayName("reads, requests without a valid tenant, the ledger's own domain, the questions of an assistant and an empty path are not audited")
     void skips() {
         assertTrue(AuditEntryDescriber.describe(request(HttpMethod.GET, "/it-asset-registry/v1/retrieve", TENANT, "a"), 200, "").isEmpty());
         assertTrue(AuditEntryDescriber.describe(request(HttpMethod.POST, "/it-asset-registry/v1/initiate", null, "a"), 201, "").isEmpty());
         assertTrue(AuditEntryDescriber.describe(request(HttpMethod.POST, "/it-asset-registry/v1/initiate", "not-a-uuid", "a"), 201, "").isEmpty());
         assertTrue(AuditEntryDescriber.describe(request(HttpMethod.POST, "/compliance-audit-ledger/v1/initiate", TENANT, "a"), 201, "").isEmpty());
+        assertTrue(AuditEntryDescriber.describe(request(HttpMethod.POST, "/platform-mcp/v1/mcp", TENANT, "a"), 200, "").isEmpty());
         assertTrue(AuditEntryDescriber.describe(request(HttpMethod.POST, "/", TENANT, "a"), 404, "").isEmpty());
     }
 

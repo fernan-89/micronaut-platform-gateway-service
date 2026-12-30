@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * Service Domain and the first identifier in the path) and how it ended (the status).
  *
  * <p>Only mutations are audit-worthy ({@code POST}/{@code PUT}/{@code PATCH}/{@code DELETE}), only when the request
- * names a tenant (the ledger is per tenant), and never the ledger's own domain.
+ * names a tenant (the ledger is per tenant), and never the ledger's own domain or the questions of an AI assistant.
  */
 final class AuditEntryDescriber {
 
@@ -21,7 +21,13 @@ final class AuditEntryDescriber {
     static final String LEDGER_DOMAIN = "compliance-audit-ledger";
     /** The gateway's own endpoints (session bridge, investigation): not proxied, and the investigation records itself with more detail. */
     static final String GATEWAY_DOMAIN = "gateway";
+    /**
+     * The questions of an AI assistant are a POST and change nothing. Their route takes a key and not a token, so an {@code X-Tenant-Id} there is
+     * only what the caller says: recorded, it would write on the ledger of any organisation.
+     */
+    static final String MCP_DOMAIN = "platform-mcp";
     static final String SIGN_IN_PATH = "/party-authentication/v1/session/initiate";
+    private static final Set<String> UNRECORDED = Set.of(LEDGER_DOMAIN, GATEWAY_DOMAIN, MCP_DOMAIN);
     private static final Set<HttpMethod> MUTATIONS = Set.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE);
     private static final Pattern UUID = Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
     private static final int MAX_FIELD = 200;
@@ -45,7 +51,7 @@ final class AuditEntryDescriber {
         String trimmed = path.replaceFirst("^/", "");
         int slash = trimmed.indexOf('/');
         String domain = slash < 0 ? trimmed : trimmed.substring(0, slash);
-        if (domain.isBlank() || domain.equals(LEDGER_DOMAIN) || domain.equals(GATEWAY_DOMAIN)) {
+        if (domain.isBlank() || UNRECORDED.contains(domain)) {
             return Optional.empty();
         }
         var matcher = UUID.matcher(path);

@@ -85,6 +85,13 @@ organisation's plan does not include the feature. Billing is asked at `GATEWAY_B
 `GATEWAY_ENTITLEMENTS_CACHE_TTL` (30s); it is fail-open when billing cannot answer, and sign-in routes (no tenant) are never judged.
 Off by default. See ADR-026.
 
+## AI assistants
+
+`/platform-mcp/v1/mcp` goes to `micronaut-platform-mcp-service` (`GATEWAY_PLATFORM_MCP_URL`). It is a public path here because an assistant comes
+with an access key and not with a token; that service checks the key, and then reads the registries through this gateway with a token of its owner,
+under the rules of everybody else. The key is exchanged at `/party-authentication/v1/token/access-key`, which is denied here like everything under `token`.
+Nothing under `platform-mcp` is recorded by the gateway: a question changes nothing, and nobody has verified an organisation there.
+
 ## Session cookie (ADR-025)
 
 The refresh token never reaches page scripts: the gateway keeps it in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie (`gateway.session-cookie.*`).

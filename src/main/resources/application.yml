@@ -71,6 +71,7 @@ gateway:
     it-cloud-inventory: ${GATEWAY_IT_CLOUD_INVENTORY_URL:`http://localhost:8113`}
     it-procurement: ${GATEWAY_IT_PROCUREMENT_URL:`http://localhost:8114`}
     it-install-kit: ${GATEWAY_IT_INSTALL_KIT_URL:`http://localhost:8115`}
+    platform-mcp: ${GATEWAY_PLATFORM_MCP_URL:`http://localhost:8116`}
   # ADR-032 of the ledger service: record every mutating request that carries a tenant on the compliance ledger.
   # Off by default; asynchronous and fail-open (a ledger outage never affects the request).
   audit:
@@ -152,3 +153,5 @@ thinklab:
       - /identity-federation/v1/login
       # The ServiceNow and Jira webhooks cannot sign in: the connector identifies the connection by its path and proves the caller by its own token (connector ADR-032).
       - /it-external-ticketing/v1/webhook
+      # An AI assistant comes with an access key, which is not a token: the MCP service exchanges it for one (its ADR-001).
+      - /platform-mcp/v1/mcp
