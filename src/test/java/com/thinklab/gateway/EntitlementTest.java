@@ -149,6 +149,20 @@ class EntitlementTest {
     }
 
     @Test
+    @DisplayName("a question that never ends does not hold the request: after three seconds it goes through")
+    void aHangingQuestionFailsOpen() {
+        when(client.exchange(any(HttpRequest.class), eq(Map.class))).thenReturn(Mono.never());
+
+        StepVerifier.withVirtualTime(() -> gate.allowed(TENANT, "audit"))
+                .expectSubscription()
+                .expectNoEvent(EntitlementGate.LONGEST_QUESTION.minusMillis(1))
+                .thenAwait(Duration.ofMillis(1))
+                .expectNext(true)
+                .verifyComplete();
+        assertEquals(1.0, meters.counter("gateway.entitlement.unavailable").count());
+    }
+
+    @Test
     @DisplayName("no answer at all is treated like an unreadable one")
     void emptyAnswerIsAllowed() {
         when(client.exchange(any(HttpRequest.class), eq(Map.class))).thenReturn(Mono.empty());
