@@ -12,6 +12,7 @@ import reactor.core.publisher.Mono;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,6 +30,8 @@ public class EntitlementGate {
     private static final Logger log = LoggerFactory.getLogger(EntitlementGate.class);
     private static final String EVALUATE = "/subscription-billing/v1/entitlement/evaluate?feature=";
     static final int MAX_CACHED = 10_000;
+    /** For the whole question: the client has its own limits, but the service token is fetched before they start to count (ADR-028). */
+    static final Duration LONGEST_QUESTION = Duration.ofSeconds(3);
 
     private record Answer(boolean allowed, long expiresAtNanos) {
     }
@@ -72,6 +75,7 @@ public class EntitlementGate {
         }
         var get = HttpRequest.GET(EVALUATE + URLEncoder.encode(feature, StandardCharsets.UTF_8)).header("X-Tenant-Id", tenantId);
         return Mono.from(client.exchange(get, Map.class))
+                .timeout(LONGEST_QUESTION)
                 .map(response -> !Boolean.FALSE.equals(response.getBody(Map.class).map(body -> body.get("allowed")).orElse(null)))
                 .doOnNext(allowed -> remember(key, allowed, now))
                 .onErrorResume(failure -> {

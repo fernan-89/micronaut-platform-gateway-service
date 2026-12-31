@@ -121,11 +121,15 @@ The refresh token never reaches page scripts: the gateway keeps it in an `HttpOn
 ## Security (ADR-020, ADR-021, ADR-022)
 
 Off by default (`thinklab.security.enabled=false`), matching every other service. When enabled, the gateway
-only **verifies** tokens: public keys come from the issuer's JWKS (`thinklab.security.jwks-url`) and revoked
+**verifies** the tokens of its callers: public keys come from the issuer's JWKS (`thinklab.security.jwks-url`) and revoked
 sessions are polled from `thinklab.security.revocation-url`. Login, refresh, logout and the JWKS document are
 public paths (`thinklab.security.public-paths`) and route through the gateway like anything else; the
 service-to-service token endpoint and the raw revocation list are `gateway.denied-paths` instead — an
 internal caller reaches those services directly, never through the public gateway.
+
+The gateway makes two calls of its own, to the compliance ledger and to billing, and presents a service token on them (ADR-028). For that it
+needs `THINKLAB_TOKEN_URL` and `THINKLAB_CLIENT_SECRET`; without them nothing is recorded and no plan is enforced, with a warning in the log.
+What it only passes on never gets that token.
 
 ## Shared code
 

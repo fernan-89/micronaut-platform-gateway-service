@@ -118,8 +118,9 @@ warmup:
     party-authentication: ${GATEWAY_PARTY_AUTHENTICATION_URL:`http://localhost:8082`}/health/liveness
 
 # ----------------------------------------------------------------------------------------------
-# Platform security (ADR-020, ADR-021). The gateway only VERIFIES tokens (public keys from the issuer
-# JWKS) and polls the issuer for revoked sessions. Login, refresh and the JWKS stay public.
+# Platform security (ADR-020, ADR-021). The gateway VERIFIES the tokens of its callers (public keys from the issuer
+# JWKS) and polls the issuer for revoked sessions. Login, refresh and the JWKS stay public. On the two calls it makes for itself,
+# to the ledger and to billing, it presents a service token of its own (ADR-028).
 # ----------------------------------------------------------------------------------------------
 thinklab:
   security:
@@ -130,6 +131,9 @@ thinklab:
     service-name: thinklab-platform-gateway-service
     jwks-url: ${THINKLAB_JWKS_URL:`http://localhost:8082/party-authentication/v1/.well-known/jwks.json`}
     revocation-url: ${THINKLAB_REVOCATION_URL:`http://localhost:8082/party-authentication/v1/session/revoked`}
+    token-url: ${THINKLAB_TOKEN_URL:`http://localhost:8082/party-authentication/v1/token/service`}
+    client-id: thinklab-platform-gateway-service
+    client-secret: ${THINKLAB_CLIENT_SECRET:}
     public-paths:
       - /health
       - /prometheus
