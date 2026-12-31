@@ -120,6 +120,41 @@
               }
             }
           ],
+          "name": "02b. Denied Path: Access Keys Are Not Exchanged Through The Gateway Either (404)",
+          "request": {
+            "header": [],
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "party-authentication",
+                "v1",
+                "token",
+                "access-key"
+              ],
+              "raw": "{{base_url}}/party-authentication/v1/token/access-key"
+            }
+          }
+        },
+        {
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('RFC 7807 error_code is ERR-GTW-00404', () => {",
+                  "    pm.expect(json.status).to.eql(404);",
+                  "    pm.expect(json.error_code).to.eql('ERR-GTW-00404');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "name": "03. Denied Path: The Raw Revocation Feed Is Also Denied (404)",
           "request": {
             "header": [],
